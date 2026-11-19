@@ -442,6 +442,7 @@ class Solver {
   isFailure initialiseLinearSolver();
   isSuccess switchToMultifrontal();
   isSuccess restartWithMultifrontal();
+  bool ipxPreferred(FactorHighsSolver& factor_highs);
 
   void chooseAllowedParallelism(const HighsOptions& highs_options);
 };
