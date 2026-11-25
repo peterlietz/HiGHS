@@ -32,3 +32,4 @@ weakness-ipx-rebalancing-no-progress: fixes/ipx-rebalancing-short-steps
 weakness-ipx-rebalancing-network-lp: fixes/ipx-rebalancing-short-steps
 weakness-mip-restart-root-ipm-warm-start: fixes/mip-restart-root-ipm
 weakness-mip-root-restart-first-rens-before-restart: fixes/mip-root-restart-first
+weakness-mip-start-image-worse-maximize: fixes/3762-mip-start-sense
