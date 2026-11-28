@@ -1823,8 +1823,17 @@ isSuccess Solver::checkTerminationKkt(bool stagnation) {
   } else {
     const double max_violation = stagnation ? kKktStagnationRelativeViolation
                                             : kKktMaxAllowedRelativeViolation;
+    // HiGHS's relative primal-dual objective error leaves out the offset,
+    // but the offset of the LP that HiPO solves is not that of the model on
+    // which HiGHS finally assesses the solution: presolve moves the cost of
+    // fixed columns into it. If presolve's offset cancels the rest of the
+    // objective, the offset-free objectives of this LP are large while those
+    // of the original model are about 0, and a point accepted here fails
+    // HiGHS's check after postsolve. So assess the point as that check will,
+    // leaving out the offset of that model.
     lpNoBasisKktCheck(model_status, highs_info, lp, highs_solution, Hoptions_,
-                      "During HiPO solve", max_violation);
+                      "During HiPO solve", max_violation,
+                      reference_objective_offset_);
     success = model_status == HighsModelStatus::kOptimal;
   }
 

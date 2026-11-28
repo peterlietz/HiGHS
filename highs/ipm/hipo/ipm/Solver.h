@@ -53,6 +53,9 @@ class Solver {
   ipx::LpSolver ipx_lps_;
   Logger logger_;
   double start_time_;
+  // Objective offset of the model on which HiGHS finally assesses the
+  // solution (kHighsInf: that of the LP passed to HiPO)
+  double reference_objective_offset_ = kHighsInf;
 
   // Status of ipm iterations up to pd feas solution found (potentially using
   // ipx to refine, in which case the ipx status_ipm is converted to hipo
@@ -100,6 +103,9 @@ class Solver {
   void setOptions(const HighsOptions& highs_options);
   void setCallback(HighsCallback& callback);
   void setTimer(const HighsTimer& timer);
+  void setReferenceObjectiveOffset(double offset) {
+    reference_objective_offset_ = offset;
+  }
 
   // ===================================================================================
   // Solve the LP or QP

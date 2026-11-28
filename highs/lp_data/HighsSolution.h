@@ -65,17 +65,23 @@ void getKktFailures(const HighsOptions& options, const HighsModel& model,
 void getQpKktFailures(const HighsOptions& options, const HighsModel& model,
                       const HighsSolution& solution, HighsInfo& highs_info);
 
+// reference_objective_offset: the offset to leave out of the objectives
+// when normalising the primal-dual objective error. It is that of the model
+// that HiGHS finally assesses, which differs from lp.offset_ when lp is a
+// presolved LP. kHighsInf: lp.offset_
 void getLpKktFailures(const HighsOptions& options, const HighsLp& lp,
                       const HighsSolution& solution, const HighsBasis& basis,
                       HighsInfo& highs_info,
                       HighsPrimalDualErrors* primal_dual_errors = nullptr,
-                      const bool get_residuals = false);
+                      const bool get_residuals = false,
+                      const double reference_objective_offset = kHighsInf);
 
 // Inner getKktFailures
 void getKktFailures(const HighsOptions& options, const bool is_qp,
                     const HighsLp& lp, const std::vector<double>& gradient,
                     const HighsSolution& solution, HighsInfo& highs_info,
-                    const bool get_residuals = false);
+                    const bool get_residuals = false,
+                    const double reference_objective_offset = kHighsInf);
 
 void getVariableKktFailures(const double primal_feasibility_tolerance,
                             const double dual_feasibility_tolerance,
@@ -96,14 +102,16 @@ void lpNoBasisKktCheck(HighsModelStatus& model_status, HighsInfo& info,
                        const HighsLp& lp, const HighsSolution& solution,
                        const HighsOptions& options, const std::string& message,
                        const double max_allowed_tolerance_relative_violation =
-                           kKktMaxAllowedRelativeViolation);
+                           kKktMaxAllowedRelativeViolation,
+                       const double reference_objective_offset = kHighsInf);
 
 void lpKktCheck(HighsModelStatus& model_status, HighsInfo& info,
                 const HighsLp& lp, const HighsSolution& solution,
                 const HighsBasis& basis, const HighsOptions& options,
                 const std::string& message,
                 const double max_allowed_tolerance_relative_violation =
-                    kKktMaxAllowedRelativeViolation);
+                    kKktMaxAllowedRelativeViolation,
+                const double reference_objective_offset = kHighsInf);
 
 std::vector<double> getEffectiveCosts(const HighsLp& lp,
                                       const HighsOptions& options);
