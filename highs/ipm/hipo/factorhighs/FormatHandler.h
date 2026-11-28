@@ -77,7 +77,9 @@ class FormatHandler {
   virtual void assembleFrontal(Int i, Int j, double val) = 0;
   virtual void assembleChild(Int child_sn, const double* child) = 0;
   // static_reg: static regularisation of the pivots of the supernode
-  virtual Int denseFactorise(double reg_thresh, const double* static_reg) = 0;
+  // reg_thresh: threshold for dynamic regularisation of each pivot
+  virtual Int denseFactorise(const double* reg_thresh,
+                             const double* static_reg) = 0;
 };
 
 const Int extra_space_frontal = 10;

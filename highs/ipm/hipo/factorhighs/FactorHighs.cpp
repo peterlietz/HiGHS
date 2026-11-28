@@ -25,6 +25,10 @@ void FHsolver::setRegularisationEntries(const double* reg, Int n) {
     static_reg_.clear();
 }
 
+void FHsolver::setDynamicRegularisation(double rel) {
+  options_.dynamic_reg_rel = rel;
+}
+
 Int FHsolver::analyse(Symbolic& S, Int n, Int nz, const Int* rows,
                       const Int* ptr, const Int* signs, const Int* perm) {
   Analyse an_obj(n, nz, rows, ptr, signs, options_, *logger_, data_, perm);

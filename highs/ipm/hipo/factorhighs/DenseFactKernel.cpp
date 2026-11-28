@@ -55,16 +55,21 @@ static void staticReg(double& pivot, Int sign, double reg, double& totalreg,
   totalreg = pivot - old_pivot;
 }
 
-// swap columns i and j, together with their static regularisation
+// swap columns i and j, together with their static regularisation and
+// dynamic regularisation threshold
 static void swapPivots(Int n, double* A, Int lda, Int i, Int j, Int* swaps,
-                       Int* sign, double* static_reg, DataCollector& data) {
+                       Int* sign, double* static_reg, double* thresh,
+                       DataCollector& data) {
   swapCols('U', n, A, lda, i, j, swaps, sign, data);
-  if (i != j) std::swap(static_reg[i], static_reg[j]);
+  if (i != j) {
+    std::swap(static_reg[i], static_reg[j]);
+    std::swap(thresh[i], thresh[j]);
+  }
 }
 
 static bool blockBunchKaufman(const Int j, Int n, double* A, Int lda,
                               Int* swaps, Int* sign, double* static_reg,
-                              double thresh, const FHoptions& options,
+                              double* thresh, const FHoptions& options,
                               double* totalreg, double* unreg_pivots,
                               DataCollector& data) {
   // Perform Bunch-Kaufman pivoting within a block of the supernode (see Schenk,
@@ -103,18 +108,18 @@ static bool blockBunchKaufman(const Int j, Int n, double* A, Int lda,
   const double reg_c = static_reg[c];
   double Acc = sign_c > 0 ? A[c + lda * c] + reg_c : A[c + lda * c] - reg_c;
 
-  if (std::max(std::abs(Acc), gamma_c) <= thresh || sign_c * Acc < 0 ||
+  if (std::max(std::abs(Acc), gamma_c) <= thresh[c] || sign_c * Acc < 0 ||
       j == n - 1) {
     // Must accept current pivot
-    swapPivots(n, A, lda, j, c, swaps, sign, static_reg, data);
+    swapPivots(n, A, lda, j, c, swaps, sign, static_reg, thresh, data);
 
     double old_pivot = A[j + lda * j];
     staticReg(A[j + lda * j], sign_c, reg_c, totalreg[j], unreg_pivots[j]);
 
-    if (std::max(std::abs(Acc), gamma_c) < thresh) {
+    if (std::max(std::abs(Acc), gamma_c) < thresh[j]) {
       // perturbe pivot, or drop it
       A[j + lda * j] =
-          sign_c * (options.drop_bad_pivots ? kDroppedPivot : thresh);
+          sign_c * (options.drop_bad_pivots ? kDroppedPivot : thresh[j]);
     }
     totalreg[j] = A[j + lda * j] - old_pivot;
 
@@ -130,22 +135,23 @@ static bool blockBunchKaufman(const Int j, Int n, double* A, Int lda,
     if ((std::abs(Acc) >= kAlphaBK * gamma_c ||
          std::abs(Acc) * gamma_r >= kAlphaBK * gamma_c * gamma_c)) {
       // Accept current pivot
-      swapPivots(n, A, lda, j, c, swaps, sign, static_reg, data);
+      swapPivots(n, A, lda, j, c, swaps, sign, static_reg, thresh, data);
       staticReg(A[j + lda * j], sign_c, reg_c, totalreg[j], unreg_pivots[j]);
     } else if (std::abs(Arr) >= kAlphaBK * gamma_r) {
       // Use pivot r
-      swapPivots(n, A, lda, j, r, swaps, sign, static_reg, data);
+      swapPivots(n, A, lda, j, r, swaps, sign, static_reg, thresh, data);
       staticReg(A[j + lda * j], sign_r, reg_r, totalreg[j], unreg_pivots[j]);
     } else {
       // Use 2x2 pivot (c,r)
 
       // Move column c into position j. If r was in position j, it is now in
       // position c.
-      swapPivots(n, A, lda, j, c, swaps, sign, static_reg, data);
+      swapPivots(n, A, lda, j, c, swaps, sign, static_reg, thresh, data);
       const Int r_pos = r == j ? c : r;
 
       // Move column r into position j+1
-      swapPivots(n, A, lda, j + 1, r_pos, swaps, sign, static_reg, data);
+      swapPivots(n, A, lda, j + 1, r_pos, swaps, sign, static_reg, thresh,
+                 data);
       flag_2x2 = true;
       staticReg(A[j + lda * j], sign_c, reg_c, totalreg[j], unreg_pivots[j]);
       staticReg(A[j + 1 + lda * (j + 1)], sign_r, reg_r, totalreg[j + 1],
@@ -162,7 +168,7 @@ static bool blockBunchKaufman(const Int j, Int n, double* A, Int lda,
 }
 
 Int denseFactK(char uplo, Int n, double* A, Int lda, Int* pivot_sign,
-               double* static_reg, double thresh, double* totalreg,
+               double* static_reg, double* thresh, double* totalreg,
                double* unreg_pivots, Int* swaps, double* pivot_2x2,
                DataCollector& data, const FHoptions& options) {
   // ===========================================================================
