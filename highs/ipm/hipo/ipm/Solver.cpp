@@ -1822,7 +1822,7 @@ isSuccess Solver::checkTerminationKkt(bool stagnation) {
 
   } else {
     const double max_violation = stagnation ? kKktStagnationRelativeViolation
-                                            : kKktMaxAllowedRelativeViolation;
+                                            : kKktTerminationRelativeViolation;
     // HiGHS's relative primal-dual objective error leaves out the offset,
     // but the offset of the LP that HiPO solves is not that of the model on
     // which HiGHS finally assesses the solution: presolve moves the cost of

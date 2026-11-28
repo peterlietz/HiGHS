@@ -14,6 +14,11 @@ const double kDivergeTol = 1e3;
 const double kCertificateTol = 1e-6;
 const double kCertificateMinRadius = 1e3;
 const double kKktStagnationRelativeViolation = 10.0;
+// HiPO's stop without stagnation also requires the KKT errors to be within
+// this factor of their tolerances. The factor kKktMaxAllowedRelativeViolation
+// that HiGHS allows is meant for the final model status: postsolve can push a
+// point accepted with it over the limit
+const double kKktTerminationRelativeViolation = 10.0;
 
 // parameters for residual reduction test
 const double kResReductionFraction = 0.1;
