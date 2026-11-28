@@ -1197,6 +1197,14 @@ isFailure Solver::centralityCorrectors() {
   for (cor = 0; cor < max_cor; ++cor) {
     residualsMcc();
 
+    // The products at the trial point can overflow when the direction is
+    // huge (e.g. right after the artificial bounds of a free variable moved).
+    // The corrector is optional: keep the current direction.
+    if (it_->isResNan() || it_->isResInf()) {
+      logger_.printInfo("Corrector skipped, right-hand side is not finite\n");
+      break;
+    }
+
     NewtonDir corrector(m_, n_);
     if (solveNewtonSystem(corrector)) return true;
 
